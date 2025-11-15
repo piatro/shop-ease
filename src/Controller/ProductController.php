@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Product;
 use App\Form\ProductType;
 use App\Repository\ProductRepository;
+use App\Service\UploaderHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,7 +25,7 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/admin/add/product', name: 'app_add_product')]
-    public function new(Request $request, EntityManagerInterface $entityManager)
+    public function new(Request $request, EntityManagerInterface $entityManager, UploaderHelper $uploaderHelper)
     {
         $product = new Product();
 
@@ -35,6 +36,18 @@ final class ProductController extends AbstractController
         if($form->isSubmitted() && $form->isValid())
         {
             $product->setCreatedAt(new \DateTimeImmutable());
+
+            $uploadedFile = $form['image']->getData();
+
+            if($uploadedFile){
+                $newFilename = $uploaderHelper->uploadProductImage($uploadedFile); 
+                $product->setImage($newFilename);
+            }
+
+            $entityManager->persist($product);
+            $entityManager->flush();
+
+            return $this->redirectToRoute('app_product');
         }
 
         return $this->render('admin/product/new.html.twig', [
