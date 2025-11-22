@@ -27,19 +27,24 @@
                             <th class="py-4 px-6">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-white-100 text-gray-700">
+                    <tbody class="divide-y divide-gray-200 text-gray-700">
                         {% for product in products %}
                             <tr class="hover:bg-gray-50 transition duration-150">
                                 <td class="py-4 px-6 font-semibold text-gray-500">{{ loop.index }}</td>
-                                <td class="py-4 px-6"
+                                <td class="py-4 px-6">
                                     {% if product.image %}
+                                       
+                                        
                                         <img 
-                                            src="" 
+                                            src="{{ asset('uploads/product_images/' ~ product.image) }}"
                                             alt="{{ product.name }}" 
                                             class="h-12 w-12 object-cover rounded-md border border-gray-300 shadow-sm"
                                             width="75"
                                             height="75"
-                                        >
+                                            
+                                        > 
+                                        
+
                                     {% else %}
                                         <span class="text-gray-400 italic">No image</span>
                                     {% endif %}
@@ -48,7 +53,7 @@
                                 <td class="py-4 px-6">{{ product.category.name }}</td>
                                 <td class="py-4 px-6 font-medium text-gray-900">{{ product.price | number_format(2) }}</td>
                                 <td class="py-4 px-6">
-                                    <a href=""
+                                    <a href="{{ path('app_show_product', {'id': product.id }) }}"
                                         class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-800 transition"
                                         title="View Product"
                                     >
