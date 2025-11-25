@@ -54,6 +54,7 @@ final class ProductController extends AbstractController
 
         return $this->render('admin/product/new.html.twig', [
             'form' => $form->createView(),
+            'isEdit' => false,
         ]);
 
     }
