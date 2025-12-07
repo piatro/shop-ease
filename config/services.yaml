@@ -13,10 +13,22 @@ services:
         bind:  
             $uploadsPath: '%kernel.project_dir%/public/uploads'
 
+    # start of autowire service fix, ask chatgpt about this
+    Symfony\Component\HttpFoundation\Session\SessionInterface:
+        factory: ['@session.factory', 'createSession']
+    # end of autowire service fix, ask chatgpt about this
+
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+    
+    # start of CartExtension inside Twig folder
+    App\Twig\CartExtension:
+        tags: ['twig.extension']
+        arguments:
+            $cartService: '@App\Service\CartService'
+    # end of CartExtension inside Twig folder        
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

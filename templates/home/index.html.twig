@@ -41,11 +41,11 @@
                             class="flex-1 text-center py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-lg transition"
                         >View Product</a>
 
-                        <form action="" method="POST">
-                            <button class="add-to-cart-btn flex items-center justify-center py-2 px-4 bg-green-500 hover:bg-green-600 text-white text-sm font-semibold rounded-lg transition">
+                        <!--<form action="{{ path('cart_add', {id:product.id}) }}" method="POST">-->
+                            <button data-id="{{product.id}}" class="add-to-cart-btn flex items-center justify-center py-2 px-4 bg-green-500 hover:bg-green-600 text-white text-sm font-semibold rounded-lg transition">
                                🛒 Add to Cart
                             </button>
-                        </form>
+                       <!-- </form>-->
                     </div>
                 </div>
             {% else %}
@@ -53,4 +53,36 @@
             {% endfor %}
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const productId = this.dataset.id;
+                    
+                    fetch(`/cart/add/${productId}`, {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.success) {
+                            const cartCountSpan = document.getElementById('cart-count');
+                            if(cartCountSpan) {
+                                cartCountSpan.innerText = data.count;
+                            }
+                        } else {
+                            alert("Failed to add to cart");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("AJAX Error:", error);
+                    });
+                });
+            });
+        });
+    </script>
 {% endblock %}
