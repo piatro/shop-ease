@@ -19,7 +19,6 @@ Class CartService
 
     public function add(int $id): void
     {
-        //ask chatgpt to explain this code
         $cart = $this->session->get('cart', []);
         $cart[$id] = ($cart[$id] ?? 0) + 1;
         $this->session->set('cart', $cart);
@@ -31,7 +30,6 @@ Class CartService
         $items = $this->session->get('cart', []);
         $detailedItems = [];
 
-        //ask chatgpt to explain this code
         foreach($items as $productId => $quantity) {
             
             $product = $this->productRepository->find($productId);
