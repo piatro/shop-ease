@@ -16,6 +16,9 @@ class Order
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
     #[ORM\Column(length: 255)]
     private ?string $userName = null;
 
@@ -52,7 +55,7 @@ class Order
     /**
      * @var Collection<int, CartHistory>
      */
-    #[ORM\OneToMany(targetEntity: CartHistory::class, mappedBy: 'productOrder')]
+    #[ORM\OneToMany(targetEntity: CartHistory::class, mappedBy: 'order')]
     private Collection $cartHistories;
 
     public function __construct()
@@ -110,6 +113,17 @@ class Order
     {
         $this->total = $total;
 
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self
+    {
+        $this->createdAt = $createdAt;
         return $this;
     }
 

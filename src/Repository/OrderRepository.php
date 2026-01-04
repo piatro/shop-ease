@@ -23,6 +23,17 @@ class OrderRepository extends ServiceEntityRepository
         $entityManager->flush();
     }
 
+    public function findOrderWithHistories(string $orderReference): ?Order 
+    {
+        return $this->createQueryBuilder('o')
+            ->leftJoin('o.cartHistories', 'h')
+            ->addSelect('h')
+            ->where('o.orderReference = :ref')
+            ->setParameter('ref', $orderReference)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     //    /**
     //     * @return Order[] Returns an array of Order objects
     //     */

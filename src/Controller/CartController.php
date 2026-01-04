@@ -179,7 +179,8 @@ final class CartController extends AbstractController
             ->setPaymentMethod('stripe')
             ->setPaymentStatus('Paid')
             ->setIsPending(true)
-            ->setOrderReference($orderReference);
+            ->setOrderReference($orderReference)
+            ->setCreatedAt(new \DateTimeImmutable());
             
         foreach($items as $item) {
             $cartHistory = new CartHistory();
