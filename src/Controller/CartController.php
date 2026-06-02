@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -150,7 +152,8 @@ final class CartController extends AbstractController
         SessionInterface $session,
         OrderRepository $orderRepository,
         CartHistoryRepository $cartHistoryRepo,
-        Security $security
+        Security $security,
+        MailerInterface $mailer
     ): Response
     {
         $items = $cartService->getDetailedItems();
@@ -197,6 +200,46 @@ final class CartController extends AbstractController
 
         $orderRepository->saveOrder($order);
         $session->remove('cart');
+
+        $orderItemsHTML = '
+            <table border="1" cellpadding="8" cellspacing="0" width="100%">       
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                </tr>
+            ';
+
+        foreach($items as $item){
+            $orderItemsHTML .= '
+                <tr>
+                    <td>'. $item['product']->getName() .'</td>
+                    <td>'. number_format($item['product']->getPrice()) .'</td>
+                    <td>'. $item['quantity'].'</td>
+                    <td>'. number_format($item['subtotal']). '</td>
+                </tr>
+            ';
+        }
+
+        $orderItemsHTML .= '</table>';
+
+        $email = (new Email())
+        ->from('info@ease-shop')
+        ->to($userEmail)
+        ->subject('Your Order Confirmation - '.$orderReference)
+        ->html("
+            <p>Hi {$userName},</p>
+            <p>Thank you for your purchase! Your order reference is <strong>{$orderReference}</strong></p>
+            <p>Your orders:</p>
+            {$orderItemsHTML}
+            <p>Total amount: PHP <strong>" . number_format($total) . "</strong></p>
+            <p>Delivery Address: {$userAddress}</p>
+            <p>We will process and ship your items soon.</p>
+            <p>Best regards,<br>Shop Ease</p>
+        ");
+
+        $mailer->send($email);
 
         return $this->render('cart/confirmation.html.twig', [
             'items' => $items,
