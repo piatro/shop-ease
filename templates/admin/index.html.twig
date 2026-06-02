@@ -3,18 +3,91 @@
 {% block title %}AdminController!{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white shadow rounded-2xl p-6">
+            <h2 class="text-lg font-semibold">Total Users</h2>
+            <p class="text-2xl font-bold text-blue-600">{{ totalUsers }}</p>
+        </div>
+        <div class="bg-white shadow rounded-2xl p-6">
+            <h2 class="text-lg font-semibold">Total Orders</h2>
+            <p class="text-2xl font-bold text-green-600">{{ totalOrders }}</p>
+        </div>
+        <div class="bg-white shadow rounded-2xl p-6">
+            <h2 class="text-lg font-semibold">Total Revenue</h2>
+            <p class="text-2xl font-bold text-purple-600">PHP {{ totalRevenue|number_format(2) }}</p>
+        </div>
+    </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-2x1 shadow">
+            <h3 class="text-lg font-bold mb-4">Product Sales</h3>
+            <canvas id="productChart"></canvas>
+        </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/xampp/htdocs/shop-ease/src/Controller/AdminController.php</code></li>
-        <li>Your template at <code>C:/xampp/htdocs/shop-ease/templates/admin/index.html.twig</code></li>
-    </ul>
-</div>
+        <div class="bg-white p-6 rounded-2x1 shadow">
+            <h3 class="text-lg font-bold mb-4">Monthly Orders</h3>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const productCtx = document.getElementById('productChart')?.getContext('2d');
+            if(productCtx) {
+                new Chart(productCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: {{ productLabels|json_encode|raw }},
+                        datasets: [{
+                            label: 'Units Sold',
+                            data: {{ productData|json_encode|raw }},
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderRadius: 6
+                        }]
+                    },
+                    option: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            const monthlyCtx = document.getElementById('monthlyChart')?.getContext('2d');
+            if(monthlyCtx) {
+                new Chart(monthlyCtx, {
+                    type: 'line',
+                    data: {
+                        labels: {{ monthlyLabels|json_encode|raw }},
+                        datasets: [{
+                            label: 'Orders This Month',
+                            data: {{ monthlyValues|json_encode|raw }},
+                            fill: false,
+                            backgroundColor: 'rgba(34, 197, 94, 1)',
+                            tension: 0.3
+                        }]
+                    },
+                    option: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+
 {% endblock %}
